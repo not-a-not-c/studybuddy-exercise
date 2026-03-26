@@ -32,7 +32,7 @@ function MessageComponent({ role, content }: MessageProps) {
         {isUser ? (
           <p className="text-foreground whitespace-pre-wrap">{content}</p>
         ) : (
-          <div className="prose dark:prose-invert max-w-none text-sm prose-strong:text-foreground prose-strong:font-semibold">
+          <div className="prose dark:prose-invert max-w-none text-sm text-foreground prose-headings:text-foreground prose-strong:text-foreground prose-strong:font-semibold prose-li:text-foreground prose-p:text-foreground">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
