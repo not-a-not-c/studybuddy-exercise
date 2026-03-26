@@ -8,7 +8,11 @@ langgraph.json references: ./graph/server.py:graph
 """
 
 import os
+
+from graph.logging import setup_logging
 from graph.main import build_graph
+
+setup_logging()
 
 # Default model - override via LLM_MODEL env var
 DEFAULT_MODEL = "gpt-4o"

@@ -3,7 +3,12 @@
 This tool searches through the user's study notes and returns relevant content.
 """
 
+from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import tool
+
+from graph.logging import get_correlation_context, get_logger
+
+logger = get_logger("tools.notes")
 
 # Sample notes data - in a real app this would come from a database
 SAMPLE_NOTES = [
@@ -85,46 +90,59 @@ Prokaryotic cells (bacteria) lack membrane-bound organelles.""",
 
 
 @tool
-def search_notes(query: str) -> str:
+def search_notes(query: str, config: RunnableConfig | None = None) -> str:
     """Search through study notes to find relevant information.
 
     Args:
         query: The search query - can be a topic, keyword, or question.
+        config: LangGraph runtime config (auto-injected, not exposed to LLM).
 
     Returns:
         Relevant notes content or a message if nothing found.
     """
-    print(f"search_notes called with query: {query}")
+    ctx = get_correlation_context(config)
+    logger.info("search_notes called", extra={"context": {**ctx, "query": query}})
 
-    query_lower = query.lower()
-    matching_notes = []
+    try:
+        query_lower = query.lower()
+        matching_notes = []
 
-    for note in SAMPLE_NOTES:
-        # Check title, content, subject, and tags
-        searchable = (
-            note["title"].lower()
-            + " "
-            + note["content"].lower()
-            + " "
-            + note["subject"].lower()
-            + " "
-            + " ".join(note["tags"]).lower()
+        for note in SAMPLE_NOTES:
+            # Check title, content, subject, and tags
+            searchable = (
+                note["title"].lower()
+                + " "
+                + note["content"].lower()
+                + " "
+                + note["subject"].lower()
+                + " "
+                + " ".join(note["tags"]).lower()
+            )
+
+            if any(word in searchable for word in query_lower.split()):
+                matching_notes.append(note)
+                logger.debug(
+                    "Note matched",
+                    extra={"context": {**ctx, "note_id": note["id"], "title": note["title"]}},
+                )
+
+        if not matching_notes:
+            logger.info("No matching notes found", extra={"context": {**ctx, "query": query}})
+            return "No notes found matching your query. Try different keywords or check if you have notes on this topic."
+
+        # Format results
+        results = []
+        for note in matching_notes:
+            results.append(
+                f"## {note['title']}\n**Subject:** {note['subject']}\n\n{note['content']}"
+            )
+
+        logger.info(
+            "search_notes completed",
+            extra={"context": {**ctx, "query": query, "match_count": len(matching_notes)}},
         )
+        return "\n\n---\n\n".join(results)
 
-        if any(word in searchable for word in query_lower.split()):
-            matching_notes.append(note)
-            print(f"  Found match: {note['title']}")
-
-    if not matching_notes:
-        print("  No matches found")
-        return "No notes found matching your query. Try different keywords or check if you have notes on this topic."
-
-    # Format results
-    results = []
-    for note in matching_notes:
-        results.append(
-            f"## {note['title']}\n**Subject:** {note['subject']}\n\n{note['content']}"
-        )
-
-    print(f"  Returning {len(matching_notes)} notes")
-    return "\n\n---\n\n".join(results)
+    except Exception:
+        logger.error("search_notes failed", extra={"context": {**ctx, "query": query}}, exc_info=True)
+        raise

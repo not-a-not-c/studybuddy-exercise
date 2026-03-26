@@ -10,8 +10,14 @@ from langchain_core.messages import SystemMessage
 from langgraph.prebuilt import create_react_agent
 
 from graph.config import ExperimentConfig
+from graph.logging import get_logger, setup_logging
 from graph.prompts.system import format_system_prompt
 from graph.tools import search_notes
+
+logger = get_logger("main")
+
+# Ensure logging is configured when imported directly (e.g., tests)
+setup_logging()
 
 
 def build_graph(model: str | BaseChatModel, model_kwargs: dict | None = None):
@@ -27,16 +33,20 @@ def build_graph(model: str | BaseChatModel, model_kwargs: dict | None = None):
     Structure:
         Uses create_react_agent with search_notes tool.
     """
-    print("Building StudyBuddy graph...")
+    logger.info("Building StudyBuddy graph")
 
     # Initialize model (supports injection for testing)
     if isinstance(model, str):
-        print(f"Initializing model: {model}")
+        logger.info("Initializing model", extra={"context": {"model": model}})
         model = init_chat_model(model, **(model_kwargs or {}))
 
     # Define tools
     tools = [search_notes]
-    print(f"Loaded {len(tools)} tools: {[t.name for t in tools]}")
+    tool_names = [t.name for t in tools]
+    logger.info(
+        "Tools loaded",
+        extra={"context": {"tool_count": len(tools), "tools": tool_names}},
+    )
 
     # System prompt
     system_prompt = format_system_prompt()
@@ -49,7 +59,7 @@ def build_graph(model: str | BaseChatModel, model_kwargs: dict | None = None):
         context_schema=ExperimentConfig,
     )
 
-    print("StudyBuddy graph built successfully")
+    logger.info("StudyBuddy graph built successfully")
     return graph
 
 
