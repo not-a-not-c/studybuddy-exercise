@@ -12,7 +12,7 @@ from langgraph.prebuilt import create_react_agent
 from graph.config import ExperimentConfig
 from graph.logging import get_logger, setup_logging
 from graph.prompts.system import format_system_prompt
-from graph.tools import search_notes
+from graph.tools import generate_quiz, search_notes
 
 logger = get_logger("main")
 
@@ -41,7 +41,7 @@ def build_graph(model: str | BaseChatModel, model_kwargs: dict | None = None):
         model = init_chat_model(model, **(model_kwargs or {}))
 
     # Define tools
-    tools = [search_notes]
+    tools = [search_notes, generate_quiz]
     tool_names = [t.name for t in tools]
     logger.info(
         "Tools loaded",
