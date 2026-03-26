@@ -49,3 +49,18 @@ def test_graph_responds_to_message():
 
     assert len(result["messages"]) == 2
     assert "Hello" in result["messages"][-1].content
+
+
+def test_graph_handles_quiz_request():
+    """Graph should handle a quiz request without errors."""
+    mock_model = FakeToolCallingModel(responses=[
+        AIMessage(content="Let me quiz you on biology! What organelle is known as the powerhouse of the cell?")
+    ])
+    graph = build_graph(model=mock_model)
+
+    result = graph.invoke({
+        "messages": [HumanMessage(content="Quiz me on biology")]
+    })
+
+    assert len(result["messages"]) == 2
+    assert len(result["messages"][-1].content) > 0

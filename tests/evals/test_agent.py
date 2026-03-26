@@ -42,3 +42,19 @@ def test_agent_responds_to_greeting(graph):
 
     response = result["messages"][-1].content
     assert len(response) > 0, "Agent should produce a non-empty response"
+
+
+def test_agent_generates_quiz_when_asked(graph):
+    """Agent should produce quiz content when asked to quiz on a topic."""
+    result = graph.invoke({
+        "messages": [HumanMessage(content="Quiz me on machine learning")]
+    })
+
+    response = result["messages"][-1].content
+    assert len(response) > 0, "Agent should produce a non-empty response"
+    response_lower = response.lower()
+    # The response should reference ML concepts or contain quiz-like content
+    assert any(
+        term in response_lower
+        for term in ["machine learning", "supervised", "unsupervised", "question", "quiz"]
+    ), f"Expected quiz content about ML, got: {response[:300]}"
