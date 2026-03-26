@@ -30,4 +30,8 @@ _reasoning_effort = os.environ.get("LLM_REASONING_EFFORT", "")
 if _reasoning_effort:
     model_kwargs["reasoning_effort"] = _reasoning_effort
 
+_base_url = os.environ.get("LLM_BASE_URL", "")
+if _base_url:
+    model_kwargs["base_url"] = _base_url
+
 graph = build_graph(model=MODEL, model_kwargs=model_kwargs)
