@@ -12,7 +12,7 @@ import { useStream } from "@langchain/langgraph-sdk/react";
 import { Messages } from "@/components/chat/messages";
 import { ChatInput, type ChatInputHandle } from "@/components/chat/input";
 import Link from "next/link";
-import { RefreshCw, User, Shield } from "lucide-react";
+import { RefreshCw, User, Settings } from "lucide-react";
 
 const USER_ID_KEY = "studybuddy_user_id";
 
@@ -60,8 +60,11 @@ export default function ChatPage() {
 
   const assistantId = process.env.NEXT_PUBLIC_ASSISTANT_ID || "studybuddy";
 
+  const apiUrl = process.env.NEXT_PUBLIC_LANGGRAPH_URL || "http://localhost:2024";
+  const model = process.env.NEXT_PUBLIC_LLM_MODEL || "";
+
   const stream = useStream<ChatState, ChatBag>({
-    apiUrl: process.env.NEXT_PUBLIC_LANGGRAPH_URL || "http://localhost:2024",
+    apiUrl,
     assistantId,
     messagesKey: "messages",
     threadId: threadId ?? undefined,
@@ -141,12 +144,12 @@ export default function ChatPage() {
             className="flex items-center justify-center rounded-lg p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
             aria-label="Admin"
           >
-            <Shield className="h-4 w-4" />
+            <Settings className="h-4 w-4" />
           </Link>
         </div>
       </header>
 
-      <Messages messages={messages} isLoading={isLoading} />
+      <Messages messages={messages} isLoading={isLoading} apiUrl={apiUrl} model={model} />
 
       {error && (
         <div className="mx-4 mb-2 rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">

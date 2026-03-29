@@ -8,9 +8,11 @@ import { Bot, Loader2 } from "lucide-react";
 interface MessagesProps {
   messages: Message[];
   isLoading?: boolean;
+  apiUrl?: string;
+  model?: string;
 }
 
-export function Messages({ messages, isLoading }: MessagesProps) {
+export function Messages({ messages, isLoading, apiUrl, model }: MessagesProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -83,9 +85,18 @@ export function Messages({ messages, isLoading }: MessagesProps) {
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary">
               <Bot className="h-4 w-4 text-primary" />
             </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Thinking...</span>
+            <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Thinking...</span>
+              </div>
+              {(model || apiUrl) && (
+                <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground/60">
+                  {model && <span>{model}</span>}
+                  {model && apiUrl && <span>·</span>}
+                  {apiUrl && <span>{apiUrl}</span>}
+                </div>
+              )}
             </div>
           </div>
         )}
